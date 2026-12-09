@@ -1,0 +1,45 @@
+# publish_app.ps1 (on the publisher's PC) force-pushes the orphan branch "drop": the signed exe zipped and split (exe.zip.001 ...),
+# side files in side/, manifest.json (version, sha256, size, RSA signature), notes.txt, tag.txt.
+# This job joins the parts, checks the sha256 against the manifest and makes the release. A tag with "-" becomes a prerelease.
+# A drop holding delete.txt instead removes the listed *-test releases and their tags (test cleanup only).
+name: release
+on:
+  push:
+    branches: [drop]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: drop
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          R="$GITHUB_REPOSITORY"
+          if [ -f delete.txt ]; then
+            while read -r t; do
+              t="$(printf '%s' "$t" | tr -d '\r')"
+              case "$t" in v*-test) gh release delete "$t" --cleanup-tag --yes -R "$R" || git push origin --delete "$t" || true ;; esac
+            done < delete.txt
+            exit 0
+          fi
+          ver="$(jq -r .version manifest.json)"; exe="$(jq -r .exe manifest.json)"; sha="$(jq -r .sha256 manifest.json | tr 'A-F' 'a-f')"
+          tag="$(tr -d '\r\n' < tag.txt)"
+          case "$tag" in "v$ver"|"v$ver"-*|v*-test) ;; *) echo "tag $tag does not match version $ver"; exit 1 ;; esac
+          mkdir -p out
+          cat exe.zip.* > out/exe.zip
+          unzip -q out/exe.zip -d out
+          echo "$sha  out/$exe" | sha256sum -c -
+          files=("out/$exe" side/* manifest.json)
+          pre=(); case "$tag" in *-*) pre=(--prerelease) ;; esac
+          if gh release view "$tag" -R "$R" > /dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber -R "$R"
+          else
+            gh release create "$tag" "${files[@]}" -R "$R" --target main -t "ARUP Universal $ver" -F notes.txt "${pre[@]}"
+          fi
