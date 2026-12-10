@@ -39,6 +39,7 @@ jobs:
           files=("out/$exe" side/* manifest.json)
           pre=(); case "$tag" in *-*) pre=(--prerelease) ;; esac
           if gh release view "$tag" -R "$R" > /dev/null 2>&1; then
+            case "$tag" in v*-test) ;; *) echo "release $tag already exists; published releases are never overwritten"; exit 1 ;; esac
             gh release upload "$tag" "${files[@]}" --clobber -R "$R"
           else
             gh release create "$tag" "${files[@]}" -R "$R" --target main -t "ARUP Universal $ver" -F notes.txt "${pre[@]}"
