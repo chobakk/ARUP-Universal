@@ -1,0 +1,1 @@
+{"version": "1.0.2", "sha256": "38b366dbf2dea1e295d5f5bfb9c512a869b356f722fdd7a3530977dc678b0869", "notes": "Signing in works again: 1.0.1 said \"Type your username and password\" even when both were typed."}
