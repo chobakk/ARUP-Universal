@@ -1,1 +1,0 @@
-{"version": "1.0.10", "sha256": "a21a5988225dfb975a883ae781030b83bac7f3a57cdceb2457d6be791be38d9f", "notes": "Sync button on every screen: green when the office server is reachable, with a count of your changes still waiting to be sent. Tap it to see them and sync now. Administrators can unlock a locked account and skip the site supervisor in Daily Report, as on the PC."}
