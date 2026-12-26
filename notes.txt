@@ -1,0 +1,1 @@
+PC 2.5.43: Importer, Activity ID Maker, new tab Convert a file. Opens your PMS sheet with old and new IDs side by side, lets you correct them, and saves a copy with the new IDs. Your file and the database are not changed.
