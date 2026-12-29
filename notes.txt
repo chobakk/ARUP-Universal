@@ -1,0 +1,1 @@
+New menu in Project Control: Norms per day. For the last 30 days up to the picked day it shows, for each job (piles, concrete, steel and more) and each contractor, the working days, the total, the norm per working day, the average per report day and the best day. The page explains how it is made. The phone app and the iPhone page get the same menu.
